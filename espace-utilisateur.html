@@ -37,9 +37,20 @@
         </section>
         <section class="page-section moderation-section" aria-labelledby="dcp-sanctions-title">
             <div class="section-heading">
-                <div><p class="eyebrow">D.C.P</p><h2 id="dcp-sanctions-title">Mes sanctions</h2></div>
+                <div><p class="eyebrow">D.C.P</p><h2 id="dcp-sanctions-title">Mon dossier de modération</h2><p>Consulte tes sanctions, leur durée et l’état de tes contestations.</p></div>
+                <button id="refresh-player-sanctions" class="button button-quiet" type="button">Actualiser</button>
             </div>
             <p id="player-sanctions-status" class="form-message" role="status" aria-live="polite">Chargement de tes sanctions…</p>
+            <div id="player-sanctions-summary" class="moderation-stats" aria-label="Résumé des sanctions"></div>
+            <div class="moderation-toolbar moderation-toolbar-player">
+                <label class="filter-field">Afficher
+                    <select id="player-sanctions-filter">
+                        <option value="all">Tout l’historique</option>
+                        <option value="active">Sanctions actives</option>
+                        <option value="history">Sanctions terminées</option>
+                    </select>
+                </label>
+            </div>
             <div id="player-sanctions-list" class="moderation-list"></div>
         </section>
         <section class="page-section player-projects">

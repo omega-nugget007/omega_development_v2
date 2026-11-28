@@ -15,7 +15,7 @@
             <nav class="staff-navigation" aria-label="Sections staff">
                 <button class="sidebar-link is-active" data-section="overview" type="button"><span>◫</span> Vue générale</button>
                 <button class="sidebar-link" data-section="planning" type="button"><span>▦</span> Planning <span class="nav-count" id="open-task-count">0</span></button>
-                <button class="sidebar-link" data-section="sanctions" type="button"><span>⚑</span> Sanctions D.C.P</button>
+                <button class="sidebar-link" data-section="sanctions" type="button"><span>⚑</span> Sanctions D.C.P <span class="nav-count" id="pending-appeal-count" hidden>0</span></button>
                 <button class="sidebar-link" data-section="team" type="button"><span>♧</span> Équipe</button>
                 <button class="sidebar-link" data-section="account" type="button"><span>◉</span> Mon compte</button>
             </nav>
@@ -144,6 +144,7 @@
                     <div class="section-intro">
                         <div><p class="eyebrow">MODÉRATION D.C.P</p><h2>Sanctions et contestations</h2><p>Consulte l’historique, applique une sanction et traite les contestations.</p></div>
                     </div>
+                    <div id="moderation-summary" class="moderation-stats" aria-label="Résumé de modération"></div>
                     <div class="panel-card moderation-editor">
                         <div class="panel-heading"><div><p class="eyebrow">NOUVELLE SANCTION</p><h2>Sanctionner un joueur</h2></div></div>
                         <form id="staff-sanction-form">

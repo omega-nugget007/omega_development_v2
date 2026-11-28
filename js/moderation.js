@@ -30,15 +30,52 @@ function sanctionStatus(sanction) {
     if (sanction.permanent) {
         return "Permanente";
     }
-    return sanction.status === "active" ? "Active" : "En cours";
+    return sanction.status === "active" || !sanction.status ? "Active" : "En cours";
 }
 
 function createDetail(label, value) {
     const row = document.createElement("p");
+    row.className = "moderation-detail";
+    row.dataset.detail = label.toLocaleLowerCase("fr-FR");
     const title = document.createElement("strong");
     title.textContent = `${label} : `;
     row.append(title, document.createTextNode(value || "—"));
     return row;
+}
+
+function createStatCard(label, value, note, variant = "") {
+    const card = document.createElement("article");
+    card.className = `moderation-stat${variant ? ` moderation-stat-${variant}` : ""}`;
+    const title = document.createElement("span");
+    title.textContent = label;
+    const count = document.createElement("strong");
+    count.textContent = String(value);
+    const description = document.createElement("small");
+    description.textContent = note;
+    card.append(title, count, description);
+    return card;
+}
+
+function isSanctionActive(sanction) {
+    return ["Active", "Permanente", "En cours"].includes(sanctionStatus(sanction));
+}
+
+function formatRemaining(expiresAt) {
+    const remaining = Number(expiresAt) * 1000 - Date.now();
+    if (!Number.isFinite(remaining) || remaining <= 0) {
+        return "Durée écoulée";
+    }
+    const totalHours = Math.floor(remaining / 3600000);
+    const days = Math.floor(totalHours / 24);
+    const hours = totalHours % 24;
+    const minutes = Math.floor((remaining % 3600000) / 60000);
+    if (days) {
+        return `${days} j ${hours} h restantes`;
+    }
+    if (totalHours) {
+        return `${totalHours} h ${minutes} min restantes`;
+    }
+    return `${minutes} min restantes`;
 }
 
 function createSanctionCard(sanction, {
@@ -51,12 +88,25 @@ function createSanctionCard(sanction, {
 } = {}) {
     const card = document.createElement("article");
     card.className = "moderation-card";
+    const state = sanctionStatus(sanction);
+    const stateClass = {
+        Active: "active",
+        Permanente: "permanente",
+        "En cours": "active",
+        "Levée": "levee",
+        "Expirée": "expiree"
+    }[state];
+    if (stateClass) {
+        card.classList.add(`moderation-card-${stateClass}`);
+    }
 
     const heading = document.createElement("div");
     heading.className = "moderation-card-heading";
     const title = document.createElement("h3");
-    title.textContent = sanction.type === "warning" ? "Avertissement" :
-        sanction.permanent ? "Bannissement permanent" : "Bannissement temporaire";
+    const type = String(sanction.type || "").toLowerCase();
+    title.textContent = type === "warning" || type === "warn" ? "Avertissement" :
+        sanction.permanent || type === "permban" ? "Bannissement permanent" :
+            type === "ban" ? "Bannissement temporaire" : "Sanction D.C.P";
     const status = document.createElement("span");
     status.className = "moderation-status";
     status.textContent = sanctionStatus(sanction);
@@ -67,23 +117,48 @@ function createSanctionCard(sanction, {
         card.append(createDetail("Joueur", sanction.username ? `@${sanction.username}` : "Roblox"));
         card.append(createDetail("Identifiant Roblox", String(sanction.robloxId || "")));
     }
-    card.append(createDetail("Motif", sanction.reason));
-    card.append(createDetail("Date", formatDate(sanction.date || sanction.createdAt)));
-    card.append(createDetail("Durée", sanction.permanent ? "Permanente" : sanction.duration || "—"));
-    if (sanction.expiresAt) {
-        card.append(createDetail("Expire le", formatDate(sanction.expiresAt)));
+    const details = document.createElement("div");
+    details.className = "moderation-details";
+    if (sanction.id) {
+        details.append(createDetail("Référence", String(sanction.id)));
     }
-    card.append(createDetail("Émise par", sanction.staff || sanction.issuedBy || "Équipe D.C.P"));
+    details.append(createDetail("Motif", sanction.reason));
+    details.append(createDetail("Émise le", formatDate(sanction.date || sanction.createdAt)));
+    details.append(createDetail("Durée", sanction.permanent || type === "permban" ? "Permanente" : sanction.duration || "—"));
+    if (sanction.expiresAt) {
+        details.append(createDetail(isSanctionActive(sanction) ? "Expire le" : "Expiration prévue", formatDate(sanction.expiresAt)));
+        if (isSanctionActive(sanction)) {
+            details.append(createDetail("Temps restant", formatRemaining(sanction.expiresAt)));
+        }
+    }
+    details.append(createDetail("Émise par", sanction.staff || sanction.issuedBy || "Équipe D.C.P"));
+    if (sanction.revokedAt) {
+        details.append(createDetail("Levée le", formatDate(sanction.revokedAt)));
+    }
+    card.append(details);
 
     if (appeal) {
-        card.append(createDetail("Contestation", appeal.status === "pending" ? "En attente" :
-            appeal.status === "accepted" ? "Acceptée" : "Refusée"));
+        const appealDetails = document.createElement("div");
+        appealDetails.className = "moderation-appeal-details";
+        const appealStatus = appeal.status === "pending" ? "En attente" :
+            appeal.status === "accepted" ? "Acceptée" : appeal.status === "rejected" ? "Refusée" : appeal.status;
+        appealDetails.append(createDetail("Contestation", appealStatus));
+        if (appeal.createdAt) {
+            appealDetails.append(createDetail("Envoyée le", formatDate(appeal.createdAt)));
+        }
         if (appeal.message) {
-            card.append(createDetail("Ton message", appeal.message));
+            appealDetails.append(createDetail("Ton message", appeal.message));
         }
         if (appeal.response) {
-            card.append(createDetail("Réponse du staff", appeal.response));
+            appealDetails.append(createDetail("Réponse du staff", appeal.response));
         }
+        if (appeal.reviewedAt) {
+            appealDetails.append(createDetail("Traitée le", formatDate(appeal.reviewedAt)));
+        }
+        if (appeal.reviewedBy) {
+            appealDetails.append(createDetail("Traitée par", appeal.reviewedBy));
+        }
+        card.append(appealDetails);
     } else if (!staffView && sanctionStatus(sanction) !== "Levée" &&
         sanctionStatus(sanction) !== "Expirée" && typeof onAppeal === "function") {
         const form = document.createElement("form");
@@ -156,21 +231,44 @@ function createSanctionCard(sanction, {
 export async function initializePlayerSanctions(csrfToken) {
     const status = document.getElementById("player-sanctions-status");
     const list = document.getElementById("player-sanctions-list");
-    try {
-        const result = await apiRequest("/api/dcp/sanctions/me");
-        if (!result.linked) {
-            status.textContent = "LIE ton compte Roblox dans cette page pour consulter tes sanctions D.C.P.";
-            return;
-        }
-        const sanctions = Array.isArray(result.sanctions) ? result.sanctions : [];
-        const appeals = Array.isArray(result.appeals) ? result.appeals : [];
-        if (!sanctions.length) {
-            status.textContent = "Aucune sanction D.C.P n’est enregistrée pour ton compte Roblox.";
-            return;
-        }
+    const summary = document.getElementById("player-sanctions-summary");
+    const filter = document.getElementById("player-sanctions-filter");
+    const refreshButton = document.getElementById("refresh-player-sanctions");
+    let sanctions = [];
+    let appeals = [];
+    let linked = false;
 
-        status.textContent = `${sanctions.length} sanction${sanctions.length > 1 ? "s" : ""} dans ton historique D.C.P.`;
-        sanctions.forEach(sanction => {
+    function render() {
+        summary.replaceChildren();
+        list.replaceChildren();
+        if (!linked) {
+            status.textContent = "LIE ton compte Roblox ci-dessus pour consulter tes sanctions D.C.P.";
+            return;
+        }
+        const activeSanctions = sanctions.filter(isSanctionActive);
+        const pendingAppeals = appeals.filter(appeal => appeal.status === "pending");
+        summary.append(
+            createStatCard("Sanctions au dossier", sanctions.length, "Historique complet"),
+            createStatCard("Sanctions actives", activeSanctions.length, "En vigueur ou permanentes", activeSanctions.length ? "warning" : "success"),
+            createStatCard("Contestations", pendingAppeals.length, "En attente de réponse")
+        );
+
+        const visibleSanctions = sanctions.filter(sanction => {
+            if (filter.value === "active") {
+                return isSanctionActive(sanction);
+            }
+            if (filter.value === "history") {
+                return !isSanctionActive(sanction);
+            }
+            return true;
+        });
+        status.textContent = visibleSanctions.length
+            ? `${visibleSanctions.length} sanction${visibleSanctions.length === 1 ? "" : "s"} affichée${visibleSanctions.length === 1 ? "" : "s"} sur ${sanctions.length}.`
+            : sanctions.length
+                ? "Aucune sanction ne correspond à ce filtre."
+                : "Aucune sanction D.C.P n’est enregistrée pour ton compte Roblox.";
+
+        visibleSanctions.forEach(sanction => {
             const appeal = appeals.find(item => item.sanctionId === sanction.id);
             list.append(createSanctionCard(sanction, {
                 appeal,
@@ -184,7 +282,7 @@ export async function initializePlayerSanctions(csrfToken) {
                             body: { sanctionId: target.id, message }
                         });
                         status.textContent = "Ta contestation a été envoyée à l’équipe D.C.P.";
-                        form.replaceWith(document.createTextNode("Contestation envoyée."));
+                        await loadSanctions();
                     } catch (error) {
                         status.textContent = error.message || "Impossible d’envoyer la contestation.";
                         status.classList.add("is-error");
@@ -193,10 +291,29 @@ export async function initializePlayerSanctions(csrfToken) {
                 }
             }));
         });
-    } catch (error) {
-        status.textContent = error.message || "Impossible de charger tes sanctions.";
-        status.classList.add("is-error");
     }
+
+    async function loadSanctions() {
+        status.textContent = "Chargement de tes sanctions…";
+        status.classList.remove("is-error");
+        refreshButton.disabled = true;
+        try {
+            const result = await apiRequest("/api/dcp/sanctions/me");
+            linked = Boolean(result.linked);
+            sanctions = Array.isArray(result.sanctions) ? result.sanctions : [];
+            appeals = Array.isArray(result.appeals) ? result.appeals : [];
+            render();
+        } catch (error) {
+            status.textContent = error.message || "Impossible de charger tes sanctions.";
+            status.classList.add("is-error");
+        } finally {
+            refreshButton.disabled = false;
+        }
+    }
+
+    filter.addEventListener("change", render);
+    refreshButton.addEventListener("click", loadSanctions);
+    await loadSanctions();
 }
 
 export function initializeStaffModeration(csrfToken, setMessage) {
@@ -205,6 +322,8 @@ export function initializeStaffModeration(csrfToken, setMessage) {
     const status = document.getElementById("staff-sanctions-status");
     const sanctionsList = document.getElementById("staff-sanctions-list");
     const appealsList = document.getElementById("staff-appeals-list");
+    const summary = document.getElementById("moderation-summary");
+    const appealCount = document.getElementById("pending-appeal-count");
     const search = document.getElementById("staff-sanction-search");
     const filter = document.getElementById("staff-sanction-filter");
     const refreshButton = document.getElementById("refresh-moderation");
@@ -297,6 +416,16 @@ export function initializeStaffModeration(csrfToken, setMessage) {
         }
 
         const pendingAppeals = appeals.filter(appeal => appeal.status === "pending");
+        const activeSanctions = sanctions.filter(isSanctionActive);
+        const permanentSanctions = sanctions.filter(sanction => sanction.permanent || String(sanction.type).toLowerCase() === "permban");
+        summary.replaceChildren(
+            createStatCard("Sanctions affichées", sanctions.length, "Selon recherche et filtre"),
+            createStatCard("Actives", activeSanctions.length, "Actuellement en vigueur", activeSanctions.length ? "warning" : "success"),
+            createStatCard("Permanentes", permanentSanctions.length, "Dans les résultats affichés"),
+            createStatCard("Contestations en attente", pendingAppeals.length, "À examiner", pendingAppeals.length ? "warning" : "success")
+        );
+        appealCount.textContent = String(pendingAppeals.length);
+        appealCount.hidden = pendingAppeals.length === 0;
         if (!pendingAppeals.length) {
             appealsList.textContent = "Aucune contestation en attente.";
             return;
@@ -309,8 +438,14 @@ export function initializeStaffModeration(csrfToken, setMessage) {
             card.append(heading);
             card.append(createDetail("Identifiant Roblox", String(appeal.robloxId || "")));
             card.append(createDetail("Sanction", appeal.sanctionType || "—"));
+            if (appeal.sanctionId) {
+                card.append(createDetail("Référence sanction", appeal.sanctionId));
+            }
             card.append(createDetail("Message", appeal.message));
             card.append(createDetail("Envoyée le", formatDate(appeal.createdAt)));
+            if (appeal.sanctionReason) {
+                card.append(createDetail("Motif de la sanction", appeal.sanctionReason));
+            }
 
             const reviewForm = document.createElement("form");
             reviewForm.className = "moderation-appeal-form";
@@ -341,6 +476,12 @@ export function initializeStaffModeration(csrfToken, setMessage) {
                 const decision = event.submitter?.value;
                 const button = event.submitter;
                 if (!decision) {
+                    return;
+                }
+                if (
+                    decision === "accepted" &&
+                    !window.confirm("Accepter cette contestation et lever la sanction associée ?")
+                ) {
                     return;
                 }
                 button.disabled = true;
