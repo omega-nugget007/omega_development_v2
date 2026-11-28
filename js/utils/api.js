@@ -1,3 +1,11 @@
+export const API_BASE_URL = ["localhost", "127.0.0.1"].includes(window.location.hostname)
+    ? window.location.origin
+    : "https://omega-tunnel.onrender.com/omegadevsite";
+
+export function apiUrl(path) {
+    return `${API_BASE_URL}${path.startsWith("/") ? path : `/${path}`}`;
+}
+
 export async function apiRequest(url, options = {}) {
     const { csrfToken, body, ...requestOptions } = options;
     const headers = new Headers(requestOptions.headers || {});
@@ -8,10 +16,10 @@ export async function apiRequest(url, options = {}) {
         headers.set("X-CSRF-Token", csrfToken);
     }
 
-    const response = await fetch(url, {
+    const response = await fetch(apiUrl(url), {
         ...requestOptions,
         headers,
-        credentials: "same-origin",
+        credentials: "include",
         body: body === undefined ? undefined : JSON.stringify(body)
     });
 

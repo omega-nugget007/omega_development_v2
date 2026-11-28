@@ -1,4 +1,4 @@
-import { apiRequest } from "./utils/api.js";
+import { apiRequest, apiUrl } from "./utils/api.js";
 
 const form = document.getElementById("roblox-login-form");
 const rememberMe = document.getElementById("remember-me");
@@ -18,7 +18,7 @@ form.addEventListener("submit", async event => {
     event.preventDefault();
     result.textContent = "Redirection sécurisée vers Roblox…";
     const remember = rememberMe.checked ? "true" : "false";
-    window.location.assign(`/auth/roblox?remember=${remember}`);
+    window.location.assign(apiUrl(`/auth/roblox?remember=${remember}`));
 });
 
 try {

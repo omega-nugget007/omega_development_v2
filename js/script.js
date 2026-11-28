@@ -1,3 +1,5 @@
+import { apiUrl } from "./utils/api.js";
+
 function initializeNavigation() {
     const burger = document.querySelector(".burger");
     const navigation = document.querySelector(".nav-links");
@@ -61,15 +63,24 @@ async function submitContactForm(event) {
     result.classList.remove("is-error");
 
     try {
-        const response = await fetch("/api/contact", {
+        const response = await fetch(apiUrl("/api/contact"), {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            credentials: "same-origin",
+            credentials: "include",
             body: JSON.stringify(Object.fromEntries(new FormData(form)))
         });
-        const payload = await response.json();
+        const responseText = await response.text();
+        let payload;
+        try {
+            payload = responseText ? JSON.parse(responseText) : null;
+        } catch {
+            throw new Error(`Le serveur a renvoyé une réponse invalide (HTTP ${response.status}).`);
+        }
         if (!response.ok) {
-            throw new Error(payload.error || "L’envoi du message a échoué.");
+            throw new Error(payload?.error || `Le serveur n’a pas traité le message (HTTP ${response.status}).`);
+        }
+        if (typeof payload?.message !== "string") {
+            throw new Error(`Le serveur n’a pas confirmé l’envoi (HTTP ${response.status}).`);
         }
         result.textContent = payload.message;
         form.reset();
