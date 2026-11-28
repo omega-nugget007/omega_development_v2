@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#080b12">
+    <title>Connexion Roblox — Omega Development</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="login-page">
+    <header class="site-header">
+        <nav class="site-nav" aria-label="Navigation principale">
+            <a class="brand" href="index.html"><span class="brand-mark">Ω</span> Omega<span>Development</span></a>
+            <button class="burger" type="button" aria-label="Ouvrir le menu" aria-expanded="false">
+                <span></span><span></span><span></span>
+            </button>
+            <ul class="nav-links">
+                <li><a href="index.html">Accueil</a></li>
+                <li><a href="dcp.html">D.C.P</a></li>
+                <li><a href="nantes-rp.html">Nantes RP</a></li>
+                <li><a href="contact.html">Contact</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="auth-layout">
+        <section class="auth-card">
+            <div class="auth-orbit" aria-hidden="true"><span>Ω</span></div>
+            <p class="eyebrow">PORTAIL COMMUNAUTAIRE</p>
+            <h1>Un seul compte.<br><span>Tout Omega.</span></h1>
+            <p class="auth-copy">Connecte-toi avec ton compte Roblox pour rejoindre ton espace joueur ou accéder aux outils staff.</p>
+            <form id="roblox-login-form">
+                <label class="remember-me" for="remember-me">
+                    <input type="checkbox" id="remember-me" name="remember-me">
+                    Garder ma session pendant 30 jours
+                </label>
+                <button class="button button-primary button-wide" type="submit">
+                    <span class="roblox-icon" aria-hidden="true">R</span>
+                    Continuer avec Roblox
+                    <span aria-hidden="true">↗</span>
+                </button>
+            </form>
+            <p id="login-result" class="form-message" role="status" aria-live="polite"></p>
+            <p class="auth-footnote">Ton mot de passe Roblox n’est jamais demandé ni stocké par Omega.</p>
+        </section>
+    </main>
+
+    <footer class="site-footer"><span>© 2026 Omega Development</span><a href="privacy-policy.html">Confidentialité</a></footer>
+    <script src="js/script.js" defer></script>
+    <script type="module" src="js/login.js"></script>
+</body>
+</html>

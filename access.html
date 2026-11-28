@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#080b12">
+    <title>Choisir un espace — Omega Development</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="access-page">
+    <header class="site-header">
+        <nav class="site-nav" aria-label="Navigation principale">
+            <a class="brand" href="index.html"><span class="brand-mark">Ω</span> Omega<span>Development</span></a>
+            <button id="access-logout" class="button button-quiet" type="button" disabled>Déconnexion</button>
+        </nav>
+    </header>
+
+    <main class="access-layout">
+        <section class="access-heading">
+            <p class="eyebrow">COMPTE ROBLOX VÉRIFIÉ</p>
+            <h1>Bienvenue, <span id="access-name">joueur</span>.</h1>
+            <p>Choisis l’espace que tu souhaites ouvrir.</p>
+        </section>
+        <section class="access-options" aria-label="Choix de l’espace">
+            <article class="access-card">
+                <div class="access-icon" aria-hidden="true">◎</div>
+                <p class="eyebrow">COMMUNAUTÉ</p>
+                <h2>Accès Joueur</h2>
+                <p>Retrouve les informations de ton compte et les espaces ouverts à la communauté.</p>
+                <button class="button button-primary" id="player-access" type="button" disabled>Entrer comme joueur <span aria-hidden="true">→</span></button>
+            </article>
+            <article class="access-card access-card-staff">
+                <div class="access-icon" aria-hidden="true">✦</div>
+                <p class="eyebrow">ÉQUIPE OMEGA</p>
+                <h2>Accès Staff</h2>
+                <p>L’espace de travail privé et le planning partagé de l’équipe.</p>
+                <button class="button button-secondary" id="staff-access" type="button" disabled>Entrer côté staff <span aria-hidden="true">→</span></button>
+                <small id="staff-access-note"></small>
+            </article>
+        </section>
+        <p id="access-result" class="form-message" role="status" aria-live="polite"></p>
+    </main>
+
+    <footer class="site-footer"><span>© 2026 Omega Development</span><a href="privacy-policy.html">Confidentialité</a></footer>
+    <script src="js/script.js" defer></script>
+    <script type="module" src="js/access.js"></script>
+</body>
+</html>

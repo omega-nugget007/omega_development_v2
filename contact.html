@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#080b12">
+    <title>Contact — Omega Development</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="contact-page">
+    <header class="site-header">
+        <nav class="site-nav" aria-label="Navigation principale">
+            <a class="brand" href="index.html"><span class="brand-mark">Ω</span> Omega<span>Development</span></a>
+            <button class="burger" type="button" aria-label="Ouvrir le menu" aria-expanded="false"><span></span><span></span><span></span></button>
+            <ul class="nav-links">
+                <li><a href="index.html">Accueil</a></li><li><a href="dcp.html">D.C.P</a></li>
+                <li><a href="nantes-rp.html">Nantes RP</a></li><li><a class="is-current" href="contact.html">Contact</a></li>
+                <li><a class="nav-cta" href="login.html">Portail Roblox <span>↗</span></a></li>
+            </ul>
+        </nav>
+    </header>
+    <main class="contact-layout">
+        <section class="contact-intro">
+            <p class="eyebrow">ON EST À L’ÉCOUTE</p>
+            <h1>Un message.<br><span>Une nouvelle idée.</span></h1>
+            <p>Un retour, un bug à signaler ou une envie de collaborer ? Écris-nous et l’équipe te répondra dès que possible.</p>
+            <div class="contact-channel"><span class="contact-channel-icon">↗</span><div><small>NOTRE COMMUNAUTÉ</small><a href="https://discord.gg/JZSDNXqRtE" target="_blank" rel="noopener noreferrer">Rejoins-nous sur Discord</a></div></div>
+        </section>
+        <section class="contact-form-panel">
+            <p class="eyebrow">FORMULAIRE DE CONTACT</p>
+            <h2>Comment peut-on t’aider ?</h2>
+            <form id="contact-form">
+                <div class="form-grid">
+                    <label class="field">Nom
+                        <input type="text" id="name" name="name" autocomplete="name" maxlength="80" placeholder="Ton nom" required>
+                    </label>
+                    <label class="field">Adresse e-mail
+                        <input type="email" id="email" name="email" autocomplete="email" maxlength="254" placeholder="toi@exemple.fr" required>
+                    </label>
+                    <label class="field field-wide">Sujet
+                        <select id="subject" name="subject" required>
+                            <option value="">Choisir un sujet</option>
+                            <option value="feedback">Retour sur nos jeux</option>
+                            <option value="bug">Signalement de bug</option>
+                            <option value="collaboration">Proposition de collaboration</option>
+                            <option value="recruitment">Recrutement</option>
+                            <option value="other">Autre</option>
+                        </select>
+                    </label>
+                    <label class="field field-wide">Message
+                        <textarea id="message" name="message" maxlength="1000" rows="5" placeholder="Écris ton message ici…" required></textarea>
+                    </label>
+                </div>
+                <div class="form-footer"><p id="contact-result" class="form-message" role="status" aria-live="polite"></p><button type="submit" class="button button-primary">Envoyer le message <span>→</span></button></div>
+            </form>
+        </section>
+    </main>
+    <footer class="site-footer"><a class="brand" href="index.html"><span class="brand-mark">Ω</span> Omega<span>Development</span></a><span>© 2026 Omega Development</span><div><a href="privacy-policy.html">Confidentialité</a><a href="terms-of-service.html">Conditions</a></div></footer>
+    <script src="js/script.js" defer></script>
+</body>
+</html>

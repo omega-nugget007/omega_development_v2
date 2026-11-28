@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#080b12">
+    <title>Studio staff — Omega Development</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body class="staff-page">
+    <div class="staff-shell">
+        <aside class="staff-sidebar" id="staff-sidebar">
+            <a class="brand" href="../index.html"><span class="brand-mark">Ω</span> Omega<span>Studio</span></a>
+            <div class="sidebar-caption">ESPACE DE TRAVAIL</div>
+            <nav class="staff-navigation" aria-label="Sections staff">
+                <button class="sidebar-link is-active" data-section="overview" type="button"><span>◫</span> Vue générale</button>
+                <button class="sidebar-link" data-section="planning" type="button"><span>▦</span> Planning <span class="nav-count" id="open-task-count">0</span></button>
+                <button class="sidebar-link" data-section="team" type="button"><span>♧</span> Équipe</button>
+                <button class="sidebar-link" data-section="account" type="button"><span>◉</span> Mon compte</button>
+            </nav>
+            <div class="sidebar-bottom">
+                <div class="staff-user-chip">
+                    <span class="avatar" id="staff-avatar">O</span>
+                    <span><strong id="staff-username">Chargement…</strong><small>Équipe Omega</small></span>
+                </div>
+                <button class="sidebar-logout" id="staff-logout" type="button"><span>↪</span> Déconnexion</button>
+            </div>
+        </aside>
+
+        <div class="staff-backdrop" id="staff-backdrop"></div>
+        <main class="staff-main">
+            <header class="staff-topbar">
+                <button class="icon-button sidebar-open" id="sidebar-open" type="button" aria-label="Ouvrir le menu">☰</button>
+                <div>
+                    <p class="eyebrow">OMEGA DEVELOPMENT <span class="eyebrow-divider">/</span> STUDIO</p>
+                    <h1 id="page-title">Vue générale</h1>
+                </div>
+                <div class="live-indicator"><span></span> Espace privé</div>
+            </header>
+
+            <div class="staff-content">
+                <p id="staff-message" class="form-message" role="status" aria-live="polite"></p>
+                <section class="staff-section" id="section-overview">
+                    <div class="welcome-banner">
+                        <div>
+                            <p class="eyebrow">TABLEAU DE BORD</p>
+                            <h2>Salut <span id="welcome-name">Staff</span> <span class="wave">✦</span></h2>
+                            <p>Voici le point sur le travail de l’équipe aujourd’hui.</p>
+                        </div>
+                        <button class="button button-primary" data-open-section="planning" type="button">Ouvrir le planning <span>→</span></button>
+                    </div>
+                    <div class="stats-grid">
+                        <article class="stat-card"><span class="stat-icon">▦</span><p>Tâches ouvertes</p><strong id="stat-open">0</strong><small>À traiter par l’équipe</small></article>
+                        <article class="stat-card"><span class="stat-icon stat-icon-orange">◷</span><p>Pour aujourd’hui</p><strong id="stat-today">0</strong><small>Échéances du jour</small></article>
+                        <article class="stat-card"><span class="stat-icon stat-icon-green">✓</span><p>Terminées</p><strong id="stat-done">0</strong><small>Dans le planning</small></article>
+                    </div>
+                    <div class="panel-card overview-panel">
+                        <div class="panel-heading">
+                            <div><p class="eyebrow">SUIVI DE PROJET</p><h2>À faire en priorité</h2></div>
+                            <button class="text-button" data-open-section="planning" type="button">Tout le planning <span>→</span></button>
+                        </div>
+                        <div class="overview-task-list" id="overview-tasks"></div>
+                    </div>
+                </section>
+
+                <section class="staff-section" id="section-planning" hidden>
+                    <div class="section-intro">
+                        <div><p class="eyebrow">ORGANISATION D’ÉQUIPE</p><h2>Planning</h2><p>Crée, attribue et suis le travail du studio.</p></div>
+                        <div class="planning-actions">
+                            <button class="button button-quiet" id="enable-notifications" type="button">Activer les rappels</button>
+                            <button class="button button-quiet" id="export-csv" type="button">Exporter CSV ↓</button>
+                        </div>
+                    </div>
+
+                    <div class="panel-card task-editor">
+                        <div class="panel-heading">
+                            <div><p class="eyebrow" id="editor-eyebrow">NOUVELLE MISSION</p><h2 id="editor-title">Ajouter une tâche</h2></div>
+                            <button class="icon-button" id="cancel-edit" type="button" aria-label="Annuler la modification" hidden>×</button>
+                        </div>
+                        <form id="task-form" class="task-form">
+                            <input type="hidden" name="taskId" id="task-id">
+                            <div class="form-grid">
+                                <label class="field field-wide">Titre de la tâche
+                                    <input type="text" name="title" id="task-title" maxlength="200" placeholder="Ex. Préparer la prochaine mise à jour" required>
+                                </label>
+                                <label class="field field-wide">Description
+                                    <textarea name="description" id="task-description" maxlength="2000" rows="3" placeholder="Ajoute les détails et les étapes utiles…"></textarea>
+                                </label>
+                                <label class="field">Responsable
+                                    <select name="assignee" id="task-assignee" required><option value="">Chargement du staff…</option></select>
+                                </label>
+                                <label class="field">Échéance
+                                    <input type="date" name="dueDate" id="task-due-date">
+                                </label>
+                                <label class="field">Priorité
+                                    <select name="priority" id="task-priority" required>
+                                        <option value="1">1 · Faible</option>
+                                        <option value="2">2 · Normale</option>
+                                        <option value="3" selected>3 · Importante</option>
+                                        <option value="4">4 · Haute</option>
+                                        <option value="5">5 · Urgente</option>
+                                    </select>
+                                </label>
+                                <label class="field">État
+                                    <select name="status" id="task-status" required>
+                                        <option value="todo">À faire</option>
+                                        <option value="in_progress">En cours</option>
+                                        <option value="done">Terminée</option>
+                                    </select>
+                                </label>
+                            </div>
+                            <div class="form-footer">
+                                <button class="button button-primary" id="save-task" type="submit">Créer la tâche <span>＋</span></button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="planning-toolbar">
+                        <label class="search-field"><span aria-hidden="true">⌕</span><input id="task-search" type="search" placeholder="Rechercher une tâche…" aria-label="Rechercher une tâche"></label>
+                        <label class="filter-field">État
+                            <select id="filter-status">
+                                <option value="all">Tous les états</option>
+                                <option value="todo">À faire</option>
+                                <option value="in_progress">En cours</option>
+                                <option value="done">Terminées</option>
+                            </select>
+                        </label>
+                        <label class="filter-field">Responsable
+                            <select id="filter-assignee"><option value="all">Toute l’équipe</option></select>
+                        </label>
+                        <label class="filter-field">Trier par
+                            <select id="sort-tasks">
+                                <option value="dueDate">Échéance</option>
+                                <option value="priority">Priorité</option>
+                                <option value="createdAt">Ajout récent</option>
+                            </select>
+                        </label>
+                    </div>
+                    <div class="task-grid" id="task-list"></div>
+                </section>
+
+                <section class="staff-section" id="section-team" hidden>
+                    <div class="section-intro">
+                        <div><p class="eyebrow">LES VISAGES DU STUDIO</p><h2>L’équipe</h2><p>Les membres autorisés à utiliser l’espace staff.</p></div>
+                    </div>
+                    <div class="team-grid" id="team-list"></div>
+                    <p class="empty-note" id="empty-team" hidden>Aucun membre dans la liste. Ajoute les noms Roblox dans <code>backend/staff.json</code> puis redémarre le serveur.</p>
+                </section>
+
+                <section class="staff-section" id="section-account" hidden>
+                    <div class="section-intro"><div><p class="eyebrow">SESSION SÉCURISÉE</p><h2>Mon compte</h2><p>Profil Roblox actuellement connecté.</p></div></div>
+                    <div class="panel-card account-card">
+                        <span class="account-avatar" id="account-avatar">O</span>
+                        <div><p class="eyebrow">PSEUDO ROBLOX</p><h3 id="account-name">—</h3><p id="account-id"></p></div>
+                        <button class="button button-danger" id="account-logout" type="button">Se déconnecter</button>
+                    </div>
+                </section>
+
+                <footer class="staff-footer"><span>OMEGA STUDIO</span><span>Un projet après l’autre.</span></footer>
+            </div>
+        </main>
+    </div>
+    <script type="module" src="../js/admin.js"></script>
+</body>
+</html>

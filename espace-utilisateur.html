@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#080b12">
+    <title>Espace joueur — Omega Development</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="player-page">
+    <header class="site-header">
+        <nav class="site-nav" aria-label="Navigation de l’espace joueur">
+            <a class="brand" href="index.html"><span class="brand-mark">Ω</span> Omega<span>Development</span></a>
+            <div class="player-nav-actions"><a class="text-link" href="access.html">Changer d’espace <span>↗</span></a><button id="user-logout" class="button button-quiet" type="button" disabled>Déconnexion</button></div>
+        </nav>
+    </header>
+    <main class="player-content">
+        <p id="user-session-status" class="form-message" role="status" aria-live="polite">Vérification de ta session…</p>
+        <section class="player-welcome">
+            <div><p class="eyebrow">ESPACE COMMUNAUTAIRE</p><h1>Bienvenue,<br><span id="user-name">joueur</span>.</h1><p>Ton espace Omega est prêt. À toi de choisir la prochaine aventure.</p></div>
+            <div class="player-profile"><span class="account-avatar" id="user-avatar">Ω</span><div><small>COMPTE ROBLOX</small><strong id="user-handle">—</strong><span id="user-id"></span></div></div>
+        </section>
+        <section class="page-section player-projects">
+            <div class="section-heading"><div><p class="eyebrow">À DÉCOUVRIR</p><h2>Choisis ton univers.</h2></div></div>
+            <div class="project-grid">
+                <article class="project-card project-dcp"><div class="project-card-top"><span class="project-index">01 / ROLEPLAY</span><span class="project-arrow">↗</span></div><div class="project-symbol" aria-hidden="true">D<span>.</span>C<span>.</span>P</div><div class="project-card-copy"><p class="eyebrow">CONTAIN · SURVIVE · DISCOVER</p><h3>Detain, Contain, Preserve</h3><p>Explore le bunker et découvre les secrets du site.</p><a class="text-link" href="dcp.html">Voir le projet <span>→</span></a></div></article>
+                <article class="project-card project-nantes"><div class="project-card-top"><span class="project-index">02 / VIE LOCALE</span><span class="project-arrow">↗</span></div><div class="project-symbol" aria-hidden="true">N<span>+</span></div><div class="project-card-copy"><p class="eyebrow">TA VILLE · TES HISTOIRES</p><h3>Nantes RP</h3><p>Rencontre la communauté et invente ton quotidien.</p><a class="text-link" href="nantes-rp.html">Voir le projet <span>→</span></a></div></article>
+            </div>
+        </section>
+        <section class="player-community"><div><p class="eyebrow">FAIS PARTIE DE L’HISTOIRE</p><h2>Retrouve la communauté.</h2></div><a class="button button-primary" href="https://discord.gg/JZSDNXqRtE" target="_blank" rel="noopener noreferrer">Rejoindre Discord <span>↗</span></a></section>
+    </main>
+    <footer class="site-footer"><a class="brand" href="index.html"><span class="brand-mark">Ω</span> Omega<span>Development</span></a><span>© 2026 Omega Development</span><div><a href="privacy-policy.html">Confidentialité</a><a href="terms-of-service.html">Conditions</a></div></footer>
+    <script type="module" src="js/user-session.js"></script>
+</body>
+</html>
