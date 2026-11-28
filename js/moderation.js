@@ -93,6 +93,7 @@ function createSanctionCard(sanction, {
         label.textContent = "Contester cette sanction";
         const message = document.createElement("textarea");
         message.name = "message";
+        message.minLength = 10;
         message.maxLength = 1000;
         message.rows = 3;
         message.required = true;
@@ -103,9 +104,22 @@ function createSanctionCard(sanction, {
         button.type = "submit";
         button.textContent = "Envoyer la contestation";
         form.append(label, button);
+        message.addEventListener("input", () => {
+            message.setCustomValidity(
+                message.value.trim().length < 10
+                    ? "La contestation doit contenir au moins 10 caractères."
+                    : ""
+            );
+        });
         form.addEventListener("submit", event => {
             event.preventDefault();
-            onAppeal(sanction, message.value.trim(), button, form);
+            const appealMessage = message.value.trim();
+            if (appealMessage.length < 10) {
+                message.setCustomValidity("La contestation doit contenir au moins 10 caractères.");
+                message.reportValidity();
+                return;
+            }
+            onAppeal(sanction, appealMessage, button, form);
         });
         card.append(form);
     }
@@ -208,13 +222,37 @@ export function initializeStaffModeration(csrfToken, setMessage) {
         status.textContent = "Chargement des sanctions…";
         sanctionsList.replaceChildren();
         appealsList.replaceChildren();
-        const params = new URLSearchParams({
+        const baseParams = new URLSearchParams({
             search: search.value.trim(),
             status: filter.value
         });
-        const result = await apiRequest(`/api/staff/dcp/moderation?${params}`);
-        const sanctions = Array.isArray(result.sanctions) ? result.sanctions : [];
-        const appeals = Array.isArray(result.appeals) ? result.appeals : [];
+        const sanctions = [];
+        const appeals = [];
+        const seenTokens = new Set();
+        let nextPageToken = null;
+
+        do {
+            const params = new URLSearchParams(baseParams);
+            if (nextPageToken) {
+                params.set("nextPageToken", nextPageToken);
+            }
+            const result = await apiRequest(`/api/staff/dcp/moderation?${params}`);
+            if (!Array.isArray(result.sanctions) || !Array.isArray(result.appeals)) {
+                throw new Error("Le serveur a renvoyé une page de modération invalide.");
+            }
+            sanctions.push(...result.sanctions);
+            appeals.push(...result.appeals);
+            nextPageToken = typeof result.nextPageToken === "string" && result.nextPageToken
+                ? result.nextPageToken
+                : null;
+            if (nextPageToken && seenTokens.has(nextPageToken)) {
+                throw new Error("La pagination du serveur est bloquée sur la même page.");
+            }
+            if (nextPageToken) {
+                seenTokens.add(nextPageToken);
+            }
+        } while (nextPageToken);
+
         status.textContent = `${sanctions.length} sanction${sanctions.length === 1 ? "" : "s"} trouvée${sanctions.length === 1 ? "" : "s"}.`;
 
         if (!sanctions.length) {
