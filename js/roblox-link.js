@@ -9,15 +9,25 @@ export function initializeRobloxLink(csrfToken) {
         const startButton = panel.querySelector("[data-link-start]");
         const checkButton = panel.querySelector("[data-link-check]");
         const copyButton = panel.querySelector("[data-link-copy]");
+        let expiresAt = null;
+        let pollTimer = null;
+        let pollDelay = 3000;
 
         function showStatus(message, isError = false) {
             status.textContent = message;
             status.classList.toggle("is-error", isError);
         }
 
+        function stopPolling() {
+            window.clearTimeout(pollTimer);
+            pollTimer = null;
+        }
+
         async function refreshStatus() {
             const link = await apiRequest("/api/roblox/link/status");
             if (link.linked && link.account && link.account.username) {
+                stopPolling();
+                expiresAt = null;
                 showStatus(`Compte Roblox lié : @${link.account.username}`);
                 codePanel.hidden = true;
                 startButton.hidden = true;
@@ -28,7 +38,38 @@ export function initializeRobloxLink(csrfToken) {
             return false;
         }
 
+        function scheduleStatusCheck() {
+            if (!expiresAt) {
+                return;
+            }
+            const remaining = expiresAt.getTime() - Date.now();
+            if (remaining <= 0) {
+                stopPolling();
+                expiresAt = null;
+                codePanel.hidden = true;
+                checkButton.hidden = true;
+                showStatus("Le code a expiré. Génère-en un nouveau pour lier ton compte.");
+                return;
+            }
+            pollTimer = window.setTimeout(checkLinkStatus, Math.min(pollDelay, remaining));
+            pollDelay = Math.min(Math.round(pollDelay * 1.5), 15000);
+        }
+
+        async function checkLinkStatus() {
+            try {
+                const linked = await refreshStatus();
+                if (!linked) {
+                    showStatus("En attente de la confirmation dans le jeu Roblox Omega…");
+                    scheduleStatusCheck();
+                }
+            } catch (error) {
+                showStatus(error.message || "Impossible d’actualiser la liaison.", true);
+                scheduleStatusCheck();
+            }
+        }
+
         startButton.addEventListener("click", async () => {
+            stopPolling();
             startButton.disabled = true;
             showStatus("Préparation de la liaison Roblox…");
             try {
@@ -40,21 +81,27 @@ export function initializeRobloxLink(csrfToken) {
                 if (!challenge || typeof challenge !== "object") {
                     throw new Error("Le serveur a renvoyé un code de liaison invalide.");
                 }
-                const expiresAt = new Date(challenge.expiresAt);
+                const challengeExpiry = new Date(challenge.expiresAt);
                 if (
                     typeof challenge.code !== "string" ||
-                    Number.isNaN(expiresAt.getTime())
+                    Number.isNaN(challengeExpiry.getTime()) ||
+                    challengeExpiry.getTime() <= Date.now()
                 ) {
                     throw new Error("Le serveur a renvoyé un code de liaison invalide.");
                 }
 
                 codeElement.textContent = challenge.code;
-                expiryElement.textContent = `Le code expire à ${expiresAt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}.`;
+                expiryElement.textContent = `Le code expire à ${challengeExpiry.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}.`;
+                expiresAt = challengeExpiry;
+                pollDelay = 3000;
                 codePanel.hidden = false;
                 checkButton.hidden = false;
-                showStatus("Saisis ce code dans le jeu Roblox Omega pour confirmer la liaison.");
+                startButton.textContent = "Générer un nouveau code";
+                showStatus("Saisis ce code dans le jeu Roblox Omega. La page actualisera le statut automatiquement.");
+                scheduleStatusCheck();
             } catch (error) {
                 showStatus(error.message || "Impossible de démarrer la liaison Roblox.", true);
+                scheduleStatusCheck();
             } finally {
                 startButton.disabled = false;
             }
@@ -71,16 +118,9 @@ export function initializeRobloxLink(csrfToken) {
 
         checkButton.addEventListener("click", async () => {
             checkButton.disabled = true;
-            try {
-                const linked = await refreshStatus();
-                if (!linked) {
-                    showStatus("La liaison n’a pas encore été confirmée en jeu.");
-                }
-            } catch (error) {
-                showStatus(error.message || "Impossible de vérifier la liaison.", true);
-            } finally {
-                checkButton.disabled = false;
-            }
+            stopPolling();
+            await checkLinkStatus();
+            checkButton.disabled = false;
         });
 
         refreshStatus().catch(error => {
