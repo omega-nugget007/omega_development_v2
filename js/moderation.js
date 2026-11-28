@@ -199,6 +199,19 @@ export async function initializePlayerSanctions(csrfToken) {
     }
 }
 
+function createIdempotencyKey() {
+    if (typeof crypto.randomUUID === "function") {
+        return crypto.randomUUID();
+    }
+
+    const bytes = new Uint8Array(16);
+    crypto.getRandomValues(bytes);
+    bytes[6] = (bytes[6] & 0x0f) | 0x40;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    const hex = Array.from(bytes, byte => byte.toString(16).padStart(2, "0"));
+    return `${hex.slice(0, 4).join("")}-${hex.slice(4, 6).join("")}-${hex.slice(6, 8).join("")}-${hex.slice(8, 10).join("")}-${hex.slice(10).join("")}`;
+}
+
 export function initializeStaffModeration(csrfToken, setMessage) {
     const form = document.getElementById("staff-sanction-form");
     const formStatus = document.getElementById("staff-sanction-form-status");
@@ -210,13 +223,25 @@ export function initializeStaffModeration(csrfToken, setMessage) {
     const refreshButton = document.getElementById("refresh-moderation");
     const typeSelect = form.elements.namedItem("type");
     const durationSelect = form.elements.namedItem("duration");
+    let creationLocked = false;
 
     function syncDurationField() {
-        durationSelect.disabled = typeSelect.value !== "ban";
+        durationSelect.disabled = creationLocked || typeSelect.value !== "ban";
     }
 
     typeSelect.addEventListener("change", syncDurationField);
     syncDurationField();
+    const submitButton = form.querySelector('button[type="submit"]');
+    const initialSubmitText = submitButton.textContent.trim();
+    let pendingCreation = null;
+
+    function lockCreationFields(locked) {
+        creationLocked = locked;
+        form.querySelectorAll("input, select, textarea").forEach(field => {
+            field.disabled = locked;
+        });
+        syncDurationField();
+    }
 
     async function refresh() {
         status.textContent = "Chargement des sanctions…";
@@ -360,21 +385,16 @@ export function initializeStaffModeration(csrfToken, setMessage) {
         if (!form.reportValidity()) {
             return;
         }
-        const values = new FormData(form);
-        const type = String(values.get("type"));
-        const duration = String(values.get("duration"));
-        const targetId = String(values.get("robloxId")).trim();
-        if (type === "ban" && !window.confirm(`Confirmer le bannissement du compte Roblox ${targetId} ?`)) {
-            return;
-        }
-        const button = form.querySelector('button[type="submit"]');
-        button.disabled = true;
-        formStatus.textContent = "Enregistrement de la sanction…";
-        formStatus.classList.remove("is-error");
-        try {
-            await apiRequest("/api/staff/dcp/sanctions", {
-                method: "POST",
-                csrfToken,
+        if (!pendingCreation) {
+            const values = new FormData(form);
+            const type = String(values.get("type"));
+            const duration = String(values.get("duration"));
+            const targetId = String(values.get("robloxId")).trim();
+            if (type === "ban" && !window.confirm(`Confirmer le bannissement du compte Roblox ${targetId} ?`)) {
+                return;
+            }
+            pendingCreation = {
+                key: createIdempotencyKey(),
                 body: {
                     robloxId: targetId,
                     type,
@@ -382,16 +402,38 @@ export function initializeStaffModeration(csrfToken, setMessage) {
                     permanent: type === "ban" && duration === "permanent",
                     reason: String(values.get("reason")).trim()
                 }
+            };
+        }
+        submitButton.disabled = true;
+        lockCreationFields(true);
+        submitButton.textContent = "Enregistrement…";
+        formStatus.textContent = "Enregistrement de la sanction…";
+        formStatus.classList.remove("is-error");
+        try {
+            const result = await apiRequest("/api/staff/dcp/sanctions", {
+                method: "POST",
+                csrfToken,
+                headers: { "Idempotency-Key": pendingCreation.key },
+                body: pendingCreation.body
             });
+            if (result?.partial === true || result?.indexSynced === false) {
+                submitButton.textContent = "Reprendre la synchronisation";
+                formStatus.textContent = "La sanction est enregistrée, mais l’index reste à synchroniser. Réessaie pour reprendre sans créer de doublon.";
+                return;
+            }
+            pendingCreation = null;
             form.reset();
+            lockCreationFields(false);
             syncDurationField();
+            submitButton.textContent = initialSubmitText;
             formStatus.textContent = "Sanction enregistrée.";
-            await refresh();
+            refreshSafely();
         } catch (error) {
             formStatus.textContent = error.message || "Impossible d’enregistrer la sanction.";
             formStatus.classList.add("is-error");
+            submitButton.textContent = "Réessayer sans doublon";
         } finally {
-            button.disabled = false;
+            submitButton.disabled = false;
         }
     });
 
