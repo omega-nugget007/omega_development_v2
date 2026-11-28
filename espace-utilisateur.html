@@ -18,7 +18,22 @@
         <p id="user-session-status" class="form-message" role="status" aria-live="polite">Vérification de ta session…</p>
         <section class="player-welcome">
             <div><p class="eyebrow">ESPACE COMMUNAUTAIRE</p><h1>Bienvenue,<br><span id="user-name">joueur</span>.</h1><p>Ton espace Omega est prêt. À toi de choisir la prochaine aventure.</p></div>
-            <div class="player-profile"><span class="account-avatar" id="user-avatar">Ω</span><div><small>COMPTE ROBLOX</small><strong id="user-handle">—</strong><span id="user-id"></span></div></div>
+            <div class="player-profile"><span class="account-avatar" id="user-avatar">Ω</span><div><small>COMPTE DISCORD</small><strong id="user-handle">—</strong><span id="user-id"></span></div></div>
+        </section>
+        <section class="roblox-link-panel" data-roblox-link aria-labelledby="player-roblox-link-title">
+            <p class="eyebrow">LIAISON FACULTATIVE</p>
+            <h2 id="player-roblox-link-title">Ton compte Roblox</h2>
+            <p data-link-status role="status" aria-live="polite">Chargement de la liaison…</p>
+            <div data-link-code-panel hidden>
+                <p>Dans le jeu Roblox Omega, ouvre la liaison de compte et saisis ce code :</p>
+                <div class="roblox-link-code-row"><code data-link-code></code><button class="button button-quiet button-small" data-link-copy type="button">Copier</button></div>
+                <p data-link-expiry class="verification-expiry"></p>
+            </div>
+            <div class="roblox-link-actions">
+                <button class="button button-primary" data-link-start type="button">Lier mon compte Roblox</button>
+                <button class="button button-quiet" data-link-check type="button" hidden>Vérifier la liaison</button>
+            </div>
+            <p class="auth-footnote">Le bot Discord te confirme quand la liaison est terminée. Ne partage pas le code.</p>
         </section>
         <section class="page-section player-projects">
             <div class="section-heading"><div><p class="eyebrow">À DÉCOUVRIR</p><h2>Choisis ton univers.</h2></div></div>

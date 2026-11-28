@@ -144,16 +144,31 @@
                         <div><p class="eyebrow">LES VISAGES DU STUDIO</p><h2>L’équipe</h2><p>Les membres autorisés à utiliser l’espace staff.</p></div>
                     </div>
                     <div class="team-grid" id="team-list"></div>
-                    <p class="empty-note" id="empty-team" hidden>Aucun membre dans la liste. Ajoute les noms Roblox dans <code>backend/staff.json</code> puis redémarre le serveur.</p>
+                    <p class="empty-note" id="empty-team" hidden>Aucun membre dans la liste. Ajoute les identifiants Discord autorisés dans <code>backend/staff.json</code>.</p>
                 </section>
 
                 <section class="staff-section" id="section-account" hidden>
-                    <div class="section-intro"><div><p class="eyebrow">SESSION SÉCURISÉE</p><h2>Mon compte</h2><p>Profil Roblox actuellement connecté.</p></div></div>
+                    <div class="section-intro"><div><p class="eyebrow">SESSION SÉCURISÉE</p><h2>Mon compte</h2><p>Profil Discord actuellement connecté.</p></div></div>
                     <div class="panel-card account-card">
                         <span class="account-avatar" id="account-avatar">O</span>
-                        <div><p class="eyebrow">PSEUDO ROBLOX</p><h3 id="account-name">—</h3><p id="account-id"></p></div>
+                        <div><p class="eyebrow">COMPTE DISCORD</p><h3 id="account-name">—</h3><p id="account-id"></p></div>
                         <button class="button button-danger" id="account-logout" type="button">Se déconnecter</button>
                     </div>
+                    <section class="roblox-link-panel" data-roblox-link aria-labelledby="staff-roblox-link-title">
+                        <p class="eyebrow">LIAISON FACULTATIVE</p>
+                        <h3 id="staff-roblox-link-title">Ton compte Roblox</h3>
+                        <p data-link-status role="status" aria-live="polite">Chargement de la liaison…</p>
+                        <div data-link-code-panel hidden>
+                            <p>Dans le jeu Roblox Omega, ouvre la liaison de compte et saisis ce code :</p>
+                            <div class="roblox-link-code-row"><code data-link-code></code><button class="button button-quiet button-small" data-link-copy type="button">Copier</button></div>
+                            <p data-link-expiry class="verification-expiry"></p>
+                        </div>
+                        <div class="roblox-link-actions">
+                            <button class="button button-primary" data-link-start type="button">Lier mon compte Roblox</button>
+                            <button class="button button-quiet" data-link-check type="button" hidden>Vérifier la liaison</button>
+                        </div>
+                        <p class="auth-footnote">Le bot Discord te confirme quand la liaison est terminée. Ne partage pas le code.</p>
+                    </section>
                 </section>
 
                 <footer class="staff-footer"><span>OMEGA STUDIO</span><span>Un projet après l’autre.</span></footer>

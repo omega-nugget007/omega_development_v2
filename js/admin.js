@@ -1,4 +1,5 @@
 import { apiRequest } from "./utils/api.js";
+import { initializeRobloxLink } from "./roblox-link.js";
 
 const form = document.getElementById("task-form");
 const taskList = document.getElementById("task-list");
@@ -346,12 +347,14 @@ async function initializeStaffArea() {
             return;
         }
         csrfToken = session.csrfToken;
-        document.getElementById("staff-username").textContent = `@${session.user.username}`;
-        document.getElementById("staff-avatar").textContent = session.user.username.slice(0, 1).toUpperCase();
-        document.getElementById("welcome-name").textContent = session.user.displayName || `@${session.user.username}`;
-        document.getElementById("account-name").textContent = `@${session.user.username}`;
-        document.getElementById("account-id").textContent = `Identifiant Roblox : ${session.user.robloxId}`;
-        document.getElementById("account-avatar").textContent = session.user.username.slice(0, 1).toUpperCase();
+        const username = session.user.username || "membre";
+        document.getElementById("staff-username").textContent = `@${username}`;
+        document.getElementById("staff-avatar").textContent = username.slice(0, 1).toUpperCase();
+        document.getElementById("welcome-name").textContent = session.user.displayName || `@${username}`;
+        document.getElementById("account-name").textContent = `@${username}`;
+        document.getElementById("account-id").textContent = `Identifiant Discord : ${session.user.discordId}`;
+        document.getElementById("account-avatar").textContent = username.slice(0, 1).toUpperCase();
+        initializeRobloxLink(csrfToken);
 
         const [staffResponse, taskResponse] = await Promise.all([
             apiRequest("/api/staff"),

@@ -1199,76 +1199,87 @@ li {
     cursor: pointer;
 }
 
-.auth-username {
-    margin-bottom: 18px;
-}
-
 .remember-me input {
     width: 15px;
     height: 15px;
     accent-color: var(--accent);
 }
 
-.roblox-icon {
+.discord-icon {
     display: grid;
     width: 22px;
     height: 22px;
     place-items: center;
-    border: 2px solid currentColor;
-    border-radius: 5px;
-    font-size: 12px;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    font-size: 11px;
     font-weight: 800;
-    transform: rotate(-12deg);
 }
 
-.verification-step {
-    margin-top: 24px;
+.roblox-link-panel {
+    width: min(100%, 560px);
+    margin: 25px 0;
+    padding: 24px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: rgba(5, 8, 14, 0.38);
 }
 
-.verification-step h2 {
+.roblox-link-panel h2,
+.roblox-link-panel h3 {
     margin: 0 0 10px;
     font-size: 20px;
     letter-spacing: -0.04em;
 }
 
-.verification-step > p {
+.roblox-link-panel > p:not(.eyebrow):not(.auth-footnote),
+.roblox-link-panel [data-link-code-panel] p {
     font-size: 12px;
     line-height: 1.7;
 }
 
-.verification-code-row {
+.roblox-link-panel [data-link-code-panel]:not([hidden]) {
+    display: grid;
+    gap: 8px;
+    margin: 16px 0;
+}
+
+.roblox-link-code-row {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin: 15px 0 8px;
-    padding: 10px 12px;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.roblox-link-panel [data-link-code] {
+    padding: 10px 14px;
     border: 1px solid var(--line);
     border-radius: 10px;
-    background: rgba(5, 8, 14, 0.55);
-}
-
-.verification-code-row code {
+    background: rgba(5, 8, 14, 0.7);
     color: var(--cyan);
-    font-size: 16px;
+    font-size: 18px;
     font-weight: 700;
     letter-spacing: 0.08em;
-    overflow-wrap: anywhere;
 }
 
-.verification-expiry,
-.verification-help {
+.roblox-link-panel .verification-expiry {
     color: var(--muted);
+    font-size: 10px;
 }
 
-.verification-step .verification-help {
-    margin-bottom: 18px;
+.roblox-link-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 14px;
 }
 
-.verification-restart {
-    display: block;
-    width: 100%;
-    margin-top: 8px;
+.roblox-link-panel .auth-footnote {
+    text-align: left;
+}
+
+.roblox-link-panel [data-link-status].is-error {
+    color: #ff9a9f;
 }
 
 .auth-footnote {

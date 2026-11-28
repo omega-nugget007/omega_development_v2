@@ -1,4 +1,5 @@
 import { apiRequest } from "./utils/api.js";
+import { initializeRobloxLink } from "./roblox-link.js";
 
 const status = document.getElementById("user-session-status");
 const logoutButton = document.getElementById("user-logout");
@@ -11,14 +12,16 @@ try {
     } else if (session.role !== "player") {
         window.location.replace("/access.html");
     } else {
-        const { username, displayName, robloxId } = session.user;
-        document.getElementById("user-name").textContent = displayName || `@${username}`;
-        document.getElementById("user-handle").textContent = `@${username}`;
-        document.getElementById("user-avatar").textContent = username.slice(0, 1).toUpperCase();
-        document.getElementById("user-id").textContent = `Identifiant Roblox : ${robloxId}`;
-        status.textContent = "Session Roblox vérifiée.";
+        const { username, displayName, discordId } = session.user;
+        const accountName = username || "membre";
+        document.getElementById("user-name").textContent = displayName || `@${accountName}`;
+        document.getElementById("user-handle").textContent = `@${accountName}`;
+        document.getElementById("user-avatar").textContent = accountName.slice(0, 1).toUpperCase();
+        document.getElementById("user-id").textContent = `Identifiant Discord : ${discordId}`;
+        status.textContent = "Session Discord vérifiée.";
         csrfToken = session.csrfToken;
         logoutButton.disabled = false;
+        initializeRobloxLink(csrfToken);
     }
 } catch (error) {
     status.textContent = error.message;

@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#080b12">
-    <title>Connexion Roblox — Omega Development</title>
+    <title>Connexion Discord — Omega Development</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="login-page">
@@ -28,34 +28,20 @@
             <div class="auth-orbit" aria-hidden="true"><span>Ω</span></div>
             <p class="eyebrow">PORTAIL COMMUNAUTAIRE</p>
             <h1>Un seul compte.<br><span>Tout Omega.</span></h1>
-            <p class="auth-copy">Confirme que tu contrôles ton compte Roblox pour rejoindre ton espace joueur ou accéder aux outils staff. Aucun mot de passe n’est demandé.</p>
-            <form id="roblox-login-form">
-                <label class="field auth-username" for="roblox-username">Nom d’utilisateur Roblox
-                    <input type="text" id="roblox-username" name="username" autocomplete="username" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" placeholder="Ton nom d’utilisateur" required>
-                </label>
+            <p class="auth-copy">Connecte-toi avec Discord pour rejoindre ton espace Omega. Tu pourras ensuite lier ton compte Roblox depuis ton profil, si tu le souhaites.</p>
+            <form id="discord-login-form">
                 <label class="remember-me" for="remember-me">
                     <input type="checkbox" id="remember-me" name="remember-me">
                     Garder ma session pendant 30 jours
                 </label>
                 <button class="button button-primary button-wide" type="submit">
-                    <span class="roblox-icon" aria-hidden="true">R</span>
-                    Générer mon code de vérification
+                    <span class="discord-icon" aria-hidden="true">D</span>
+                    Continuer avec Discord
+                    <span aria-hidden="true">↗</span>
                 </button>
             </form>
-            <section id="verification-step" class="verification-step" aria-labelledby="verification-title" hidden>
-                <h2 id="verification-title">Confirme ton compte</h2>
-                <p id="verification-instructions">Ajoute temporairement ce code à la description de ton profil Roblox :</p>
-                <div class="verification-code-row">
-                    <code id="verification-code"></code>
-                    <button id="copy-verification-code" class="button button-quiet button-small" type="button">Copier</button>
-                </div>
-                <p id="verification-expiry" class="verification-expiry"></p>
-                <p class="verification-help">Modifie la description depuis ton profil Roblox, puis reviens ici et lance la vérification. Tu pourras retirer le code après la connexion.</p>
-                <button id="verify-roblox-account" class="button button-primary button-wide" type="button">Vérifier mon compte</button>
-                <button id="restart-roblox-login" class="button button-quiet verification-restart" type="button">Utiliser un autre compte</button>
-            </section>
             <p id="login-result" class="form-message" role="status" aria-live="polite"></p>
-            <p class="auth-footnote">Omega ne demande jamais ton mot de passe Roblox. Le code est temporaire et ne doit pas être partagé.</p>
+            <p class="auth-footnote">La connexion utilise Discord OAuth. Omega ne reçoit jamais ton mot de passe Discord.</p>
         </section>
     </main>
 
