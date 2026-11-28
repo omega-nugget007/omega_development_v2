@@ -220,6 +220,7 @@ export function initializeStaffModeration(csrfToken, setMessage) {
 
     async function refresh() {
         status.textContent = "Chargement des sanctions…";
+        status.classList.remove("is-error");
         sanctionsList.replaceChildren();
         appealsList.replaceChildren();
         const baseParams = new URLSearchParams({
@@ -229,6 +230,9 @@ export function initializeStaffModeration(csrfToken, setMessage) {
         const sanctions = [];
         const appeals = [];
         const seenTokens = new Set();
+        const seenSanctions = new Set();
+        const seenAppeals = new Set();
+        let paginationWarning = "";
         let nextPageToken = null;
 
         do {
@@ -240,20 +244,34 @@ export function initializeStaffModeration(csrfToken, setMessage) {
             if (!Array.isArray(result.sanctions) || !Array.isArray(result.appeals)) {
                 throw new Error("Le serveur a renvoyé une page de modération invalide.");
             }
-            sanctions.push(...result.sanctions);
-            appeals.push(...result.appeals);
+            result.sanctions.forEach(sanction => {
+                const key = sanction.id || JSON.stringify(sanction);
+                if (!seenSanctions.has(key)) {
+                    seenSanctions.add(key);
+                    sanctions.push(sanction);
+                }
+            });
+            result.appeals.forEach(appeal => {
+                const key = appeal.id || JSON.stringify(appeal);
+                if (!seenAppeals.has(key)) {
+                    seenAppeals.add(key);
+                    appeals.push(appeal);
+                }
+            });
             nextPageToken = typeof result.nextPageToken === "string" && result.nextPageToken
                 ? result.nextPageToken
                 : null;
             if (nextPageToken && seenTokens.has(nextPageToken)) {
-                throw new Error("La pagination du serveur est bloquée sur la même page.");
+                paginationWarning = " Le serveur a répété son jeton de pagination; seuls les résultats reçus sont affichés.";
+                nextPageToken = null;
+                break;
             }
             if (nextPageToken) {
                 seenTokens.add(nextPageToken);
             }
         } while (nextPageToken);
 
-        status.textContent = `${sanctions.length} sanction${sanctions.length === 1 ? "" : "s"} trouvée${sanctions.length === 1 ? "" : "s"}.`;
+        status.textContent = `${sanctions.length} sanction${sanctions.length === 1 ? "" : "s"} trouvée${sanctions.length === 1 ? "" : "s"}.${paginationWarning}`;
 
         if (!sanctions.length) {
             sanctionsList.textContent = "Aucune sanction ne correspond à ces filtres.";
