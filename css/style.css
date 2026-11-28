@@ -1199,6 +1199,10 @@ li {
     cursor: pointer;
 }
 
+.auth-username {
+    margin-bottom: 18px;
+}
+
 .remember-me input {
     width: 15px;
     height: 15px;
@@ -1215,6 +1219,56 @@ li {
     font-size: 12px;
     font-weight: 800;
     transform: rotate(-12deg);
+}
+
+.verification-step {
+    margin-top: 24px;
+}
+
+.verification-step h2 {
+    margin: 0 0 10px;
+    font-size: 20px;
+    letter-spacing: -0.04em;
+}
+
+.verification-step > p {
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.verification-code-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 15px 0 8px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: rgba(5, 8, 14, 0.55);
+}
+
+.verification-code-row code {
+    color: var(--cyan);
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    overflow-wrap: anywhere;
+}
+
+.verification-expiry,
+.verification-help {
+    color: var(--muted);
+}
+
+.verification-step .verification-help {
+    margin-bottom: 18px;
+}
+
+.verification-restart {
+    display: block;
+    width: 100%;
+    margin-top: 8px;
 }
 
 .auth-footnote {
