@@ -15,6 +15,7 @@
             <nav class="staff-navigation" aria-label="Sections staff">
                 <button class="sidebar-link is-active" data-section="overview" type="button"><span>◫</span> Vue générale</button>
                 <button class="sidebar-link" data-section="planning" type="button"><span>▦</span> Planning <span class="nav-count" id="open-task-count">0</span></button>
+                <button class="sidebar-link" data-section="sanctions" type="button"><span>⚑</span> Sanctions D.C.P</button>
                 <button class="sidebar-link" data-section="team" type="button"><span>♧</span> Équipe</button>
                 <button class="sidebar-link" data-section="account" type="button"><span>◉</span> Mon compte</button>
             </nav>
@@ -137,6 +138,59 @@
                         </label>
                     </div>
                     <div class="task-grid" id="task-list"></div>
+                </section>
+
+                <section class="staff-section" id="section-sanctions" hidden>
+                    <div class="section-intro">
+                        <div><p class="eyebrow">MODÉRATION D.C.P</p><h2>Sanctions et contestations</h2><p>Consulte l’historique, applique une sanction et traite les contestations.</p></div>
+                    </div>
+                    <div class="panel-card moderation-editor">
+                        <div class="panel-heading"><div><p class="eyebrow">NOUVELLE SANCTION</p><h2>Sanctionner un joueur</h2></div></div>
+                        <form id="staff-sanction-form">
+                            <div class="form-grid">
+                                <label class="field">Identifiant Roblox du joueur
+                                    <input type="text" name="robloxId" inputmode="numeric" pattern="[0-9]+" maxlength="20" placeholder="Ex. 3052767620" required>
+                                </label>
+                                <label class="field">Type de sanction
+                                    <select name="type" required>
+                                        <option value="ban">Bannissement</option>
+                                        <option value="warning">Avertissement</option>
+                                    </select>
+                                </label>
+                                <label class="field">Durée du bannissement
+                                    <select name="duration">
+                                        <option value="3600">1 heure</option>
+                                        <option value="21600">6 heures</option>
+                                        <option value="86400">24 heures</option>
+                                        <option value="604800">7 jours</option>
+                                        <option value="2592000">30 jours</option>
+                                        <option value="permanent">Permanent</option>
+                                    </select>
+                                </label>
+                                <label class="field field-wide">Motif
+                                    <textarea name="reason" maxlength="1000" rows="3" placeholder="Explique le motif de la sanction…" required></textarea>
+                                </label>
+                            </div>
+                            <div class="form-footer"><p id="staff-sanction-form-status" class="form-message" role="status" aria-live="polite"></p><button class="button button-primary" type="submit">Appliquer la sanction</button></div>
+                        </form>
+                    </div>
+                    <div class="moderation-toolbar">
+                        <label class="search-field"><span aria-hidden="true">⌕</span><input id="staff-sanction-search" type="search" placeholder="Rechercher un pseudo ou un ID Roblox…" aria-label="Rechercher parmi les sanctions"></label>
+                        <label class="filter-field">Sanctions
+                            <select id="staff-sanction-filter">
+                                <option value="active">Actives</option>
+                                <option value="all">Toutes</option>
+                                <option value="permanent">Permanentes</option>
+                            </select>
+                        </label>
+                        <button id="refresh-moderation" class="button button-quiet" type="button">Actualiser</button>
+                    </div>
+                    <div id="staff-sanctions-status" class="form-message" role="status" aria-live="polite"></div>
+                    <div id="staff-sanctions-list" class="moderation-list"></div>
+                    <div class="section-intro moderation-subheading">
+                        <div><p class="eyebrow">APPELS DES JOUEURS</p><h2>Contestations à traiter</h2></div>
+                    </div>
+                    <div id="staff-appeals-list" class="moderation-list"></div>
                 </section>
 
                 <section class="staff-section" id="section-team" hidden>

@@ -1,5 +1,6 @@
 import { apiRequest } from "./utils/api.js";
 import { initializeRobloxLink } from "./roblox-link.js";
+import { initializePlayerSanctions } from "./moderation.js";
 
 const status = document.getElementById("user-session-status");
 const logoutButton = document.getElementById("user-logout");
@@ -22,6 +23,7 @@ try {
         csrfToken = session.csrfToken;
         logoutButton.disabled = false;
         initializeRobloxLink(csrfToken);
+        initializePlayerSanctions(csrfToken);
     }
 } catch (error) {
     status.textContent = error.message;

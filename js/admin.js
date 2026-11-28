@@ -1,5 +1,6 @@
 import { apiRequest } from "./utils/api.js";
 import { initializeRobloxLink } from "./roblox-link.js";
+import { initializeStaffModeration } from "./moderation.js";
 
 const form = document.getElementById("task-form");
 const taskList = document.getElementById("task-list");
@@ -10,6 +11,7 @@ const statusLabels = { todo: "À faire", in_progress: "En cours", done: "Termin�
 const sectionTitles = {
     overview: "Vue générale",
     planning: "Planning",
+    sanctions: "Sanctions D.C.P",
     team: "Équipe",
     account: "Mon compte"
 };
@@ -355,6 +357,7 @@ async function initializeStaffArea() {
         document.getElementById("account-id").textContent = `Identifiant Discord : ${session.user.discordId}`;
         document.getElementById("account-avatar").textContent = username.slice(0, 1).toUpperCase();
         initializeRobloxLink(csrfToken);
+        initializeStaffModeration(csrfToken, setMessage);
 
         const [staffResponse, taskResponse] = await Promise.all([
             apiRequest("/api/staff"),
