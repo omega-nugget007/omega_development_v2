@@ -1448,7 +1448,27 @@ li {
 }
 
 .moderation-subheading {
-    margin-top: 40px;
+    margin: 0 0 12px;
+}
+
+.moderation-columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 24px;
+    margin-top: 28px;
+}
+
+.moderation-column {
+    min-width: 0;
+    padding: 18px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: rgba(5, 8, 14, 0.22);
+}
+
+.moderation-column .moderation-list {
+    margin-bottom: 0;
 }
 
 .auth-footnote {
@@ -2790,6 +2810,11 @@ li {
 
     .moderation-toolbar {
         grid-template-columns: 1fr;
+    }
+
+    .moderation-columns {
+        grid-template-columns: 1fr;
+        gap: 18px;
     }
 
     .moderation-toolbar > * {

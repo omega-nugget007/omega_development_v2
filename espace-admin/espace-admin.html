@@ -186,12 +186,21 @@
                         </label>
                         <button id="refresh-moderation" class="button button-quiet" type="button">Actualiser</button>
                     </div>
-                    <div id="staff-sanctions-status" class="form-message" role="status" aria-live="polite"></div>
-                    <div id="staff-sanctions-list" class="moderation-list"></div>
-                    <div class="section-intro moderation-subheading">
-                        <div><p class="eyebrow">APPELS DES JOUEURS</p><h2>Contestations à traiter</h2></div>
+                    <div class="moderation-columns">
+                        <section class="moderation-column" aria-labelledby="staff-sanctions-heading">
+                            <div class="section-intro moderation-subheading">
+                                <div><p class="eyebrow">D.C.P</p><h2 id="staff-sanctions-heading">Joueurs sanctionnés</h2></div>
+                            </div>
+                            <div id="staff-sanctions-status" class="form-message" role="status" aria-live="polite"></div>
+                            <div id="staff-sanctions-list" class="moderation-list"></div>
+                        </section>
+                        <section class="moderation-column" aria-labelledby="staff-appeals-heading">
+                            <div class="section-intro moderation-subheading">
+                                <div><p class="eyebrow">APPELS DES JOUEURS</p><h2 id="staff-appeals-heading">Contestations à traiter</h2></div>
+                            </div>
+                            <div id="staff-appeals-list" class="moderation-list"></div>
+                        </section>
                     </div>
-                    <div id="staff-appeals-list" class="moderation-list"></div>
                 </section>
 
                 <section class="staff-section" id="section-team" hidden>
