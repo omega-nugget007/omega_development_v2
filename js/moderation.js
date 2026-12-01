@@ -393,7 +393,6 @@ export function initializeStaffModeration(csrfToken, setMessage) {
                 ? result.nextPageToken
                 : null;
             if (nextPageToken && seenTokens.has(nextPageToken)) {
-                paginationWarning = " Le serveur a répété son jeton de pagination; seuls les résultats reçus sont affichés.";
                 nextPageToken = null;
                 break;
             }
